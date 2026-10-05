@@ -48,3 +48,11 @@ configs/encoder_comparison/batch*_test_configs*.txt
 *.swp
 *.swo
 .DS_Store
+
+# === Scratch job lists (partitioned submission queues, derived not reproducible) ===
+configs/seeds_n10_ac.txt
+configs/seeds_n10_augs.txt
+configs/seeds_need_test.txt
+configs/test_a.txt
+configs/test_b.txt
+configs/tslformer_requeue.txt

@@ -1162,3 +1162,37 @@ hard-concrete gate does fix the worst form of pa2X's objection (they also claime
 above hands at K=24/48; that is NOT true of this run set). Added a short factual note to
 sec:results:overlap with the body-in-frame rates (80.4% AUTSL, 52.6% ASL Citizen) as an untested
 proxy-for-torso explanation, flagged as a limitation rather than argued.
+
+## Seed expansion to n=10 (n=20 GSL) — 2026-10-02 to 10-05
+
+**Why:** shrink the CIs. Power analysis at n=5 said the hand-crafted contrasts needed n=8 and
+GSL's K=48-vs-full needed n=20.
+
+**Runs.** 165 configs at seeds 4005-4009 for all of Table 2 (`13960767` ASL Citizen dw/matrix,
+`13960768` AUTSL+GSL cs/cs), plus 110 GSL configs at seeds 4010-4019 (`13960861`). All COMPLETED.
+Test passes `13987217`/`13987218`. Everything cloned from the seed-4000 configs; verified only
+`save` and `seed` differ.
+
+**BUG, caught and fixed.** There are two TSLFormer config variants per seed. `{lang}_seed4000.yaml`
+sets `n_gpus: 8` and **was never run** (its save dir does not exist); the reported numbers come from
+`{lang}_seed4000_2gpu.yaml` with `n_gpus: 2`. I cloned the dead 8-GPU template and ran it on 1 GPU,
+which produced a different training configuration: AUTSL TSLFormer jumped 87.04 -> 90.28 and the
+hand-crafted contrast appeared to collapse (AUTSL +1.67 -> -0.26). The tell was ASL Citizen showing
+**identical accuracies in both arms** (63.02, 63.25) -- two different models cannot do that.
+Requeued from the `_2gpu` template on 2 GPUs (`13987709`, tests `13988445`); new seeds now reproduce
+the originals (AUTSL 87.10 vs 87.04, ASL Citizen 59.95 vs 60.96, GSL 66.70 vs 66.85). The 25 invalid
+outputs are preserved at `*.invalid-1gpu`. **Always clone the `_2gpu` variant for tslformer.**
+
+**Results.** Pruned-vs-full: Holm now leaves **13 of 15** significant (was 2); the two that fail are
+both K=10. GSL K=48 went **+1.53 p=.212 -> +2.99 p<.0001** and GSL K=24 **+2.22 p=.114 -> +2.50
+p<.0001**. Headline: 5.53/5.77/1.53 -> **5.02/5.48/2.99**.
+Hand-crafted: all three now significant, **+1.33 / +2.16 / +4.72** (was +1.67 p=.054 / +2.36 p=.049 /
++3.58). The AUTSL p=.054 that forced the "two just inside, one just outside" hedge is now p=.023.
+Composition-matched at K=10 **unchanged and still null** (-0.76, +1.58, -0.51) -- the central claim
+did not move when the data tripled.
+
+**Paper regenerated:** all 5 figures, Table 2, both appendix stats tables (48 contrasts), and the
+compute appendix (715 training runs, 672 test passes, 1,459 allocated GPU-h / 1,185 single-GPU-
+equivalent; ASL Citizen median 3.25 h, GSL 0.58 h). Prose rewritten in abstract, intro, §5.1, §5.2
+and conclusion. `make_paper_figures.py` tslformer glob restricted to `_2gpu`.
+Backup: `docs/.backups/emnlp_v3.pre-n10-regen.tex`.

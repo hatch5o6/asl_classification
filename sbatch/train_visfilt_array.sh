@@ -13,6 +13,8 @@
 #SBATCH --job-name=vfTrain
 #SBATCH --partition=cs
 #SBATCH --qos=cs
+#SBATCH --exclude=dw-2-4,cs-1-2
+# dw-2-4 and cs-1-2 fail every GPU job at CUDA init; see docs/submission_instructions.md.
 # Log naming: %x (job name) MUST come first. clean_slurm_outputs.py -- which is
 # shared with other users -- groups files by everything after the first '_' and
 # keeps only the newest per group, so the old %A_%a_%x scheme made task N of every

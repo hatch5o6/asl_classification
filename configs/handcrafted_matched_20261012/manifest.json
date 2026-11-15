@@ -1,0 +1,467 @@
+{
+  "purpose": "Retrain the fixed 50-landmark hand-crafted reference under each corpus's main frontier protocol; retain all original runs.",
+  "prepared_on": "2026-10-12",
+  "training_seeds": {
+    "asl_citizen": [
+      4000,
+      4009
+    ],
+    "autsl": [
+      4000,
+      4009
+    ],
+    "gsl": [
+      4000,
+      4019
+    ]
+  },
+  "allowed_config_differences": [
+    "num_pose_points",
+    "joint_indices_file",
+    "use_tslformer_joints",
+    "save"
+  ],
+  "evaluation": "One automatic TEST pass per fresh training run; checkpoint selected by validation accuracy only.",
+  "runs": [
+    {
+      "corpus": "asl_citizen",
+      "seed": 4000,
+      "source_config": "configs/stage2_ext/asl_citizen/topk48_seed4000.yaml",
+      "source_sha256": "ace08bdb447bf13fca4dc4cab40ed1c66ba2e721e64d2b5540a0379fb3ed0ab0",
+      "config": "configs/handcrafted_matched_20261012/asl_citizen/seed4000.yaml",
+      "config_sha256": "c92e5ec81cb6dddc79e94a7c53997ec90fad596a4dd81e8a42646fcfdc1bb519",
+      "save": "/home/ccoulson/groups/grp_asl_classification/nobackup/archive/SLR/models/handcrafted_matched_20261012/asl_citizen/seed4000",
+      "job_name": "mhc_asl_citizen_4000",
+      "original_manual_config": "configs/tslformer/asl_citizen_seed4000_2gpu.yaml"
+    },
+    {
+      "corpus": "asl_citizen",
+      "seed": 4001,
+      "source_config": "configs/stage2_ext/asl_citizen/topk48_seed4001.yaml",
+      "source_sha256": "911a86cc1ac45fe69abc5862d30f1983972f3a27f14e4625d5e10986246267e6",
+      "config": "configs/handcrafted_matched_20261012/asl_citizen/seed4001.yaml",
+      "config_sha256": "d92fe4602572a78bc2ebbab4b1ca0627eb4cf4eb83ead8467796bb0ab0571194",
+      "save": "/home/ccoulson/groups/grp_asl_classification/nobackup/archive/SLR/models/handcrafted_matched_20261012/asl_citizen/seed4001",
+      "job_name": "mhc_asl_citizen_4001",
+      "original_manual_config": "configs/tslformer/asl_citizen_seed4001_2gpu.yaml"
+    },
+    {
+      "corpus": "asl_citizen",
+      "seed": 4002,
+      "source_config": "configs/stage2_ext/asl_citizen/topk48_seed4002.yaml",
+      "source_sha256": "e2af88c55652de8df34f6e981ae4a8a98a7e92e1931b77ed63edcc3e67d5d0e7",
+      "config": "configs/handcrafted_matched_20261012/asl_citizen/seed4002.yaml",
+      "config_sha256": "3c4a80872964816f302f9b03965e1c7943eb93e992193d6f47b749c6c65537d7",
+      "save": "/home/ccoulson/groups/grp_asl_classification/nobackup/archive/SLR/models/handcrafted_matched_20261012/asl_citizen/seed4002",
+      "job_name": "mhc_asl_citizen_4002",
+      "original_manual_config": "configs/tslformer/asl_citizen_seed4002_2gpu.yaml"
+    },
+    {
+      "corpus": "asl_citizen",
+      "seed": 4003,
+      "source_config": "configs/stage2_ext/asl_citizen/topk48_seed4003.yaml",
+      "source_sha256": "100e64add15add2a266e433f5caededea163eca394559354bc0434e80980e94a",
+      "config": "configs/handcrafted_matched_20261012/asl_citizen/seed4003.yaml",
+      "config_sha256": "4576841491f4efcb2bf91b89a239906a6412b60821e3f320c716d898b4521dfb",
+      "save": "/home/ccoulson/groups/grp_asl_classification/nobackup/archive/SLR/models/handcrafted_matched_20261012/asl_citizen/seed4003",
+      "job_name": "mhc_asl_citizen_4003",
+      "original_manual_config": "configs/tslformer/asl_citizen_seed4003_2gpu.yaml"
+    },
+    {
+      "corpus": "asl_citizen",
+      "seed": 4004,
+      "source_config": "configs/stage2_ext/asl_citizen/topk48_seed4004.yaml",
+      "source_sha256": "25888b367dba107171653d3d1bc467d3cb9bd6198a8ca09184e5d66a64b5fd61",
+      "config": "configs/handcrafted_matched_20261012/asl_citizen/seed4004.yaml",
+      "config_sha256": "29aa144c758fd9de4d367c3dc2a7b01ef0311edde835d5014b56df765cdc677d",
+      "save": "/home/ccoulson/groups/grp_asl_classification/nobackup/archive/SLR/models/handcrafted_matched_20261012/asl_citizen/seed4004",
+      "job_name": "mhc_asl_citizen_4004",
+      "original_manual_config": "configs/tslformer/asl_citizen_seed4004_2gpu.yaml"
+    },
+    {
+      "corpus": "asl_citizen",
+      "seed": 4005,
+      "source_config": "configs/stage2_ext/asl_citizen/topk48_seed4005.yaml",
+      "source_sha256": "17b731526083b579c1e35ae34e4b557bb09e269a507e68a32a04d982ac576ab6",
+      "config": "configs/handcrafted_matched_20261012/asl_citizen/seed4005.yaml",
+      "config_sha256": "bc90b6047404a5773a24a4e57f75ee9d3a7f47bbcca7dbf52080917e0ee573d4",
+      "save": "/home/ccoulson/groups/grp_asl_classification/nobackup/archive/SLR/models/handcrafted_matched_20261012/asl_citizen/seed4005",
+      "job_name": "mhc_asl_citizen_4005",
+      "original_manual_config": "configs/tslformer/asl_citizen_seed4005_2gpu.yaml"
+    },
+    {
+      "corpus": "asl_citizen",
+      "seed": 4006,
+      "source_config": "configs/stage2_ext/asl_citizen/topk48_seed4006.yaml",
+      "source_sha256": "f6d7666d068d62c4c3e1be68248605fc5334a635a0164dd81055a20d2a2d061c",
+      "config": "configs/handcrafted_matched_20261012/asl_citizen/seed4006.yaml",
+      "config_sha256": "f35e6f5436d164a48f2130a4c296cd391047afc242c4be0e44eb7a032ad5c03b",
+      "save": "/home/ccoulson/groups/grp_asl_classification/nobackup/archive/SLR/models/handcrafted_matched_20261012/asl_citizen/seed4006",
+      "job_name": "mhc_asl_citizen_4006",
+      "original_manual_config": "configs/tslformer/asl_citizen_seed4006_2gpu.yaml"
+    },
+    {
+      "corpus": "asl_citizen",
+      "seed": 4007,
+      "source_config": "configs/stage2_ext/asl_citizen/topk48_seed4007.yaml",
+      "source_sha256": "6ac18290f4b93449633767149727d5b5647e77f5c69693a6de5296f9af66763b",
+      "config": "configs/handcrafted_matched_20261012/asl_citizen/seed4007.yaml",
+      "config_sha256": "fa39f0feb29aa7dddd3c375f8b6476ded73afd5901fe948795a10afbba5f968e",
+      "save": "/home/ccoulson/groups/grp_asl_classification/nobackup/archive/SLR/models/handcrafted_matched_20261012/asl_citizen/seed4007",
+      "job_name": "mhc_asl_citizen_4007",
+      "original_manual_config": "configs/tslformer/asl_citizen_seed4007_2gpu.yaml"
+    },
+    {
+      "corpus": "asl_citizen",
+      "seed": 4008,
+      "source_config": "configs/stage2_ext/asl_citizen/topk48_seed4008.yaml",
+      "source_sha256": "fb6974097f7a14ffe258d19bdc3d8c61f6b828c92cf1dd719ce517dba123a87d",
+      "config": "configs/handcrafted_matched_20261012/asl_citizen/seed4008.yaml",
+      "config_sha256": "ac4fd9734dfffd02dfb06ae464506a24e5263e0e0199811b461b0e4817da201b",
+      "save": "/home/ccoulson/groups/grp_asl_classification/nobackup/archive/SLR/models/handcrafted_matched_20261012/asl_citizen/seed4008",
+      "job_name": "mhc_asl_citizen_4008",
+      "original_manual_config": "configs/tslformer/asl_citizen_seed4008_2gpu.yaml"
+    },
+    {
+      "corpus": "asl_citizen",
+      "seed": 4009,
+      "source_config": "configs/stage2_ext/asl_citizen/topk48_seed4009.yaml",
+      "source_sha256": "7d8e62ac4f6df978efcfe263cadc4e44135e03a453b15bbe0da7fd8e0f5bb299",
+      "config": "configs/handcrafted_matched_20261012/asl_citizen/seed4009.yaml",
+      "config_sha256": "c368301e766588249388b92dc9f68cabb34bef412ec34fff21ec32350b38539d",
+      "save": "/home/ccoulson/groups/grp_asl_classification/nobackup/archive/SLR/models/handcrafted_matched_20261012/asl_citizen/seed4009",
+      "job_name": "mhc_asl_citizen_4009",
+      "original_manual_config": "configs/tslformer/asl_citizen_seed4009_2gpu.yaml"
+    },
+    {
+      "corpus": "autsl",
+      "seed": 4000,
+      "source_config": "configs/stage2_hc/autsl/topk48_seed4000.yaml",
+      "source_sha256": "4abb524dd6bcb994bc26a120eacfa5615866264dc8c5acd3a460f2ba73e6babc",
+      "config": "configs/handcrafted_matched_20261012/autsl/seed4000.yaml",
+      "config_sha256": "fc87ac245e129bb590d1237f03e120e44d5d76b661d3cafaffcd1d23897cb813",
+      "save": "/home/ccoulson/groups/grp_asl_classification/nobackup/archive/SLR/models/handcrafted_matched_20261012/autsl/seed4000",
+      "job_name": "mhc_autsl_4000",
+      "original_manual_config": "configs/tslformer/autsl_seed4000_2gpu.yaml"
+    },
+    {
+      "corpus": "autsl",
+      "seed": 4001,
+      "source_config": "configs/stage2_hc/autsl/topk48_seed4001.yaml",
+      "source_sha256": "216fd741b68fb398e822d491c0c1ac38d5f517dd66b9bdf880c8b2c7a8bb9280",
+      "config": "configs/handcrafted_matched_20261012/autsl/seed4001.yaml",
+      "config_sha256": "7fc30c56c2dc1ce610243a09065956a90f73ac5c3a78f1101bcf5145238f01ad",
+      "save": "/home/ccoulson/groups/grp_asl_classification/nobackup/archive/SLR/models/handcrafted_matched_20261012/autsl/seed4001",
+      "job_name": "mhc_autsl_4001",
+      "original_manual_config": "configs/tslformer/autsl_seed4001_2gpu.yaml"
+    },
+    {
+      "corpus": "autsl",
+      "seed": 4002,
+      "source_config": "configs/stage2_hc/autsl/topk48_seed4002.yaml",
+      "source_sha256": "49132e93c59b4630bbcfdf498330a6fe7a0b2ce6645389fe7273c3d1d3010cac",
+      "config": "configs/handcrafted_matched_20261012/autsl/seed4002.yaml",
+      "config_sha256": "521c4db97bd0c8bb461b4fa8e7117a6fe2f45144aa441a6f9f7664ebe119bb94",
+      "save": "/home/ccoulson/groups/grp_asl_classification/nobackup/archive/SLR/models/handcrafted_matched_20261012/autsl/seed4002",
+      "job_name": "mhc_autsl_4002",
+      "original_manual_config": "configs/tslformer/autsl_seed4002_2gpu.yaml"
+    },
+    {
+      "corpus": "autsl",
+      "seed": 4003,
+      "source_config": "configs/stage2_hc/autsl/topk48_seed4003.yaml",
+      "source_sha256": "bb77efe5a64f1b0114ff5c91f896086be1e0ee7d433480746a62a76cb8fe86b2",
+      "config": "configs/handcrafted_matched_20261012/autsl/seed4003.yaml",
+      "config_sha256": "d015b0ee872f052a3c55bc2174e6809ffc033df8a1faa51cda63abd28c35d464",
+      "save": "/home/ccoulson/groups/grp_asl_classification/nobackup/archive/SLR/models/handcrafted_matched_20261012/autsl/seed4003",
+      "job_name": "mhc_autsl_4003",
+      "original_manual_config": "configs/tslformer/autsl_seed4003_2gpu.yaml"
+    },
+    {
+      "corpus": "autsl",
+      "seed": 4004,
+      "source_config": "configs/stage2_hc/autsl/topk48_seed4004.yaml",
+      "source_sha256": "a9a28b35a818ad0ab39ad558fc350fd67f5a5932606a71fb35266244d39b76e7",
+      "config": "configs/handcrafted_matched_20261012/autsl/seed4004.yaml",
+      "config_sha256": "39d1e47645e8ffcaa6e2ced9c0f39be76043ebb916ae29610d29d5a1716ea512",
+      "save": "/home/ccoulson/groups/grp_asl_classification/nobackup/archive/SLR/models/handcrafted_matched_20261012/autsl/seed4004",
+      "job_name": "mhc_autsl_4004",
+      "original_manual_config": "configs/tslformer/autsl_seed4004_2gpu.yaml"
+    },
+    {
+      "corpus": "autsl",
+      "seed": 4005,
+      "source_config": "configs/stage2_hc/autsl/topk48_seed4005.yaml",
+      "source_sha256": "522c1f37081e328c8d55959a2c680239a7c62ffa2f857979a9f8f1c8f3af8490",
+      "config": "configs/handcrafted_matched_20261012/autsl/seed4005.yaml",
+      "config_sha256": "4cb735ad21e012ab7d8d8177f26d4859e2f6c1655e9c177cbb644294354ec790",
+      "save": "/home/ccoulson/groups/grp_asl_classification/nobackup/archive/SLR/models/handcrafted_matched_20261012/autsl/seed4005",
+      "job_name": "mhc_autsl_4005",
+      "original_manual_config": "configs/tslformer/autsl_seed4005_2gpu.yaml"
+    },
+    {
+      "corpus": "autsl",
+      "seed": 4006,
+      "source_config": "configs/stage2_hc/autsl/topk48_seed4006.yaml",
+      "source_sha256": "9d01a23b8f4b8e8ec7b45150adbd0d310f346c4f685e9c7a09ef3ee964c5e458",
+      "config": "configs/handcrafted_matched_20261012/autsl/seed4006.yaml",
+      "config_sha256": "25c6fcd5e303ae640388a0c34b631a16bb820fd92734c3009289e024fdf7abee",
+      "save": "/home/ccoulson/groups/grp_asl_classification/nobackup/archive/SLR/models/handcrafted_matched_20261012/autsl/seed4006",
+      "job_name": "mhc_autsl_4006",
+      "original_manual_config": "configs/tslformer/autsl_seed4006_2gpu.yaml"
+    },
+    {
+      "corpus": "autsl",
+      "seed": 4007,
+      "source_config": "configs/stage2_hc/autsl/topk48_seed4007.yaml",
+      "source_sha256": "3ba97000adef8e51a87363171c5601fb7f673d44ef0caf2d9ffa61a9852f85ab",
+      "config": "configs/handcrafted_matched_20261012/autsl/seed4007.yaml",
+      "config_sha256": "ab2ae1278497d4b0b9c855a7ad383370830bd7955761eeef6f7b0ce789870c5f",
+      "save": "/home/ccoulson/groups/grp_asl_classification/nobackup/archive/SLR/models/handcrafted_matched_20261012/autsl/seed4007",
+      "job_name": "mhc_autsl_4007",
+      "original_manual_config": "configs/tslformer/autsl_seed4007_2gpu.yaml"
+    },
+    {
+      "corpus": "autsl",
+      "seed": 4008,
+      "source_config": "configs/stage2_hc/autsl/topk48_seed4008.yaml",
+      "source_sha256": "c5cc92160b1f21f8b985e44bc178b981c53f1f573eaae068188db3a52126c85b",
+      "config": "configs/handcrafted_matched_20261012/autsl/seed4008.yaml",
+      "config_sha256": "69732e8ee01e79aa5c28d15be7e3d4f243f74e1964efdf7f75645a8b20b40c53",
+      "save": "/home/ccoulson/groups/grp_asl_classification/nobackup/archive/SLR/models/handcrafted_matched_20261012/autsl/seed4008",
+      "job_name": "mhc_autsl_4008",
+      "original_manual_config": "configs/tslformer/autsl_seed4008_2gpu.yaml"
+    },
+    {
+      "corpus": "autsl",
+      "seed": 4009,
+      "source_config": "configs/stage2_hc/autsl/topk48_seed4009.yaml",
+      "source_sha256": "772e4a7c9b7fdd30608f1ac21dcccf1d548952e1cc9d357efdd850abed067a7e",
+      "config": "configs/handcrafted_matched_20261012/autsl/seed4009.yaml",
+      "config_sha256": "75050b7facb2f2189d4b78f2bed61a28fe4d1a9e0a599b1fcb8ba01fac3aef2e",
+      "save": "/home/ccoulson/groups/grp_asl_classification/nobackup/archive/SLR/models/handcrafted_matched_20261012/autsl/seed4009",
+      "job_name": "mhc_autsl_4009",
+      "original_manual_config": "configs/tslformer/autsl_seed4009_2gpu.yaml"
+    },
+    {
+      "corpus": "gsl",
+      "seed": 4000,
+      "source_config": "configs/stage2_hc/gsl/topk48_seed4000.yaml",
+      "source_sha256": "ad207a2d8d6a02594423746957229925f9c97ec7b7bb4c5eed45757ccf723490",
+      "config": "configs/handcrafted_matched_20261012/gsl/seed4000.yaml",
+      "config_sha256": "fbcbfd95e856b215dfa62dcc2653005abb11a5101f9db9eedac4b464a198351f",
+      "save": "/home/ccoulson/groups/grp_asl_classification/nobackup/archive/SLR/models/handcrafted_matched_20261012/gsl/seed4000",
+      "job_name": "mhc_gsl_4000",
+      "original_manual_config": "configs/tslformer/gsl_seed4000_2gpu.yaml"
+    },
+    {
+      "corpus": "gsl",
+      "seed": 4001,
+      "source_config": "configs/stage2_hc/gsl/topk48_seed4001.yaml",
+      "source_sha256": "0095bb8ae0515a10cab7e5d2b7602c47eb415b3976153acc44e850dbf31a3d9f",
+      "config": "configs/handcrafted_matched_20261012/gsl/seed4001.yaml",
+      "config_sha256": "8e813036b942a6c144cbeda1d014196c7528f23806a3bef6d9741ae08d8b0fe2",
+      "save": "/home/ccoulson/groups/grp_asl_classification/nobackup/archive/SLR/models/handcrafted_matched_20261012/gsl/seed4001",
+      "job_name": "mhc_gsl_4001",
+      "original_manual_config": "configs/tslformer/gsl_seed4001_2gpu.yaml"
+    },
+    {
+      "corpus": "gsl",
+      "seed": 4002,
+      "source_config": "configs/stage2_hc/gsl/topk48_seed4002.yaml",
+      "source_sha256": "89d06d475c4a308833687c2cac7fff97875860635fbaa74a8d64bb4ac751abdc",
+      "config": "configs/handcrafted_matched_20261012/gsl/seed4002.yaml",
+      "config_sha256": "14bae1a732925a8549eed4371e3c70b212eb2f683d5a75a06dd0dce44cf13651",
+      "save": "/home/ccoulson/groups/grp_asl_classification/nobackup/archive/SLR/models/handcrafted_matched_20261012/gsl/seed4002",
+      "job_name": "mhc_gsl_4002",
+      "original_manual_config": "configs/tslformer/gsl_seed4002_2gpu.yaml"
+    },
+    {
+      "corpus": "gsl",
+      "seed": 4003,
+      "source_config": "configs/stage2_hc/gsl/topk48_seed4003.yaml",
+      "source_sha256": "7cfb930c7ca1f5d5c92ca22ac3f1bb02c6ecb350915fb3b926d77c74e53d6192",
+      "config": "configs/handcrafted_matched_20261012/gsl/seed4003.yaml",
+      "config_sha256": "9ef2612b527edd25cf3eb2729a4ef2568ca525215e23830af40d54d55b28d436",
+      "save": "/home/ccoulson/groups/grp_asl_classification/nobackup/archive/SLR/models/handcrafted_matched_20261012/gsl/seed4003",
+      "job_name": "mhc_gsl_4003",
+      "original_manual_config": "configs/tslformer/gsl_seed4003_2gpu.yaml"
+    },
+    {
+      "corpus": "gsl",
+      "seed": 4004,
+      "source_config": "configs/stage2_hc/gsl/topk48_seed4004.yaml",
+      "source_sha256": "9ce64ec6ace2dfdd313015295073b08ee411df7ed55bb34a0c7412c3dbcf4d36",
+      "config": "configs/handcrafted_matched_20261012/gsl/seed4004.yaml",
+      "config_sha256": "8d2bfc0bfc53495061cf3bf5d374633165d2c23c260ea714d2d8b3f8573ffbf1",
+      "save": "/home/ccoulson/groups/grp_asl_classification/nobackup/archive/SLR/models/handcrafted_matched_20261012/gsl/seed4004",
+      "job_name": "mhc_gsl_4004",
+      "original_manual_config": "configs/tslformer/gsl_seed4004_2gpu.yaml"
+    },
+    {
+      "corpus": "gsl",
+      "seed": 4005,
+      "source_config": "configs/stage2_hc/gsl/topk48_seed4005.yaml",
+      "source_sha256": "d821ca12af9520168575a4ee3f6eb9f2aae1a1d86b9684884551d2f29f218501",
+      "config": "configs/handcrafted_matched_20261012/gsl/seed4005.yaml",
+      "config_sha256": "a4a758b57c92ea09e4c46281d1bb22380cb96f550c6d177375e243876e32ac84",
+      "save": "/home/ccoulson/groups/grp_asl_classification/nobackup/archive/SLR/models/handcrafted_matched_20261012/gsl/seed4005",
+      "job_name": "mhc_gsl_4005",
+      "original_manual_config": "configs/tslformer/gsl_seed4005_2gpu.yaml"
+    },
+    {
+      "corpus": "gsl",
+      "seed": 4006,
+      "source_config": "configs/stage2_hc/gsl/topk48_seed4006.yaml",
+      "source_sha256": "f6bc7e07cfff591c7e6110eec705f73b013ca5b42f7be0620d66bd9fba13897a",
+      "config": "configs/handcrafted_matched_20261012/gsl/seed4006.yaml",
+      "config_sha256": "ef8a47097a570683e9a34d5982f62e798c00716ccdb1edd69f2df7142cc01546",
+      "save": "/home/ccoulson/groups/grp_asl_classification/nobackup/archive/SLR/models/handcrafted_matched_20261012/gsl/seed4006",
+      "job_name": "mhc_gsl_4006",
+      "original_manual_config": "configs/tslformer/gsl_seed4006_2gpu.yaml"
+    },
+    {
+      "corpus": "gsl",
+      "seed": 4007,
+      "source_config": "configs/stage2_hc/gsl/topk48_seed4007.yaml",
+      "source_sha256": "702edd3bad0554492953271b6192678a87f253ff5dd533e570e75ba7e5a4b41f",
+      "config": "configs/handcrafted_matched_20261012/gsl/seed4007.yaml",
+      "config_sha256": "4e722d19c18f09c4f413ad48821f6430db8b3d5e1763a3e17f5d2995c8c282f4",
+      "save": "/home/ccoulson/groups/grp_asl_classification/nobackup/archive/SLR/models/handcrafted_matched_20261012/gsl/seed4007",
+      "job_name": "mhc_gsl_4007",
+      "original_manual_config": "configs/tslformer/gsl_seed4007_2gpu.yaml"
+    },
+    {
+      "corpus": "gsl",
+      "seed": 4008,
+      "source_config": "configs/stage2_hc/gsl/topk48_seed4008.yaml",
+      "source_sha256": "8061a62d787832ba12cda8cae9f91280e222d2ef5500cad6af65b8b21bead7ed",
+      "config": "configs/handcrafted_matched_20261012/gsl/seed4008.yaml",
+      "config_sha256": "d3ac5f1fe876303de3d907c5201e50314ad5c2a4fbba11db9b862669069ff0b1",
+      "save": "/home/ccoulson/groups/grp_asl_classification/nobackup/archive/SLR/models/handcrafted_matched_20261012/gsl/seed4008",
+      "job_name": "mhc_gsl_4008",
+      "original_manual_config": "configs/tslformer/gsl_seed4008_2gpu.yaml"
+    },
+    {
+      "corpus": "gsl",
+      "seed": 4009,
+      "source_config": "configs/stage2_hc/gsl/topk48_seed4009.yaml",
+      "source_sha256": "e4d66832b790bab48036ab1fe7e1c6a340e945fb5c7d26d8306a7f0e92dc698c",
+      "config": "configs/handcrafted_matched_20261012/gsl/seed4009.yaml",
+      "config_sha256": "be5d82f463f8801b49c1bd2dbbdc81d3cf9c2265a927e6997f76fc608ad2e760",
+      "save": "/home/ccoulson/groups/grp_asl_classification/nobackup/archive/SLR/models/handcrafted_matched_20261012/gsl/seed4009",
+      "job_name": "mhc_gsl_4009",
+      "original_manual_config": "configs/tslformer/gsl_seed4009_2gpu.yaml"
+    },
+    {
+      "corpus": "gsl",
+      "seed": 4010,
+      "source_config": "configs/stage2_hc/gsl/topk48_seed4010.yaml",
+      "source_sha256": "74e8572d1ca837a2ad1978e8e3afcd973552ad9820fe78ca52df8d4684486985",
+      "config": "configs/handcrafted_matched_20261012/gsl/seed4010.yaml",
+      "config_sha256": "55c96ce6a81c5b8468e10bda9001aadf4df0de4061e1348415001ce0470cac6e",
+      "save": "/home/ccoulson/groups/grp_asl_classification/nobackup/archive/SLR/models/handcrafted_matched_20261012/gsl/seed4010",
+      "job_name": "mhc_gsl_4010",
+      "original_manual_config": "configs/tslformer/gsl_seed4010_2gpu.yaml"
+    },
+    {
+      "corpus": "gsl",
+      "seed": 4011,
+      "source_config": "configs/stage2_hc/gsl/topk48_seed4011.yaml",
+      "source_sha256": "d4d69c397ca2eacd2bc516c0315a55c55dbb78b8ddc332cb553b3d83de110f1c",
+      "config": "configs/handcrafted_matched_20261012/gsl/seed4011.yaml",
+      "config_sha256": "81a66bd16559639e195b43aa7e90fbe7d852edff48a61df8f40b02c52499a44b",
+      "save": "/home/ccoulson/groups/grp_asl_classification/nobackup/archive/SLR/models/handcrafted_matched_20261012/gsl/seed4011",
+      "job_name": "mhc_gsl_4011",
+      "original_manual_config": "configs/tslformer/gsl_seed4011_2gpu.yaml"
+    },
+    {
+      "corpus": "gsl",
+      "seed": 4012,
+      "source_config": "configs/stage2_hc/gsl/topk48_seed4012.yaml",
+      "source_sha256": "415fec88e78fe4f89bf79040948305280892de01d216eb6ac32b13c3b6d4e8ae",
+      "config": "configs/handcrafted_matched_20261012/gsl/seed4012.yaml",
+      "config_sha256": "4c86f8e6a4cff7e58824bd12f6d68b674c7c4ae7bba94df3dcc7332dc891cb02",
+      "save": "/home/ccoulson/groups/grp_asl_classification/nobackup/archive/SLR/models/handcrafted_matched_20261012/gsl/seed4012",
+      "job_name": "mhc_gsl_4012",
+      "original_manual_config": "configs/tslformer/gsl_seed4012_2gpu.yaml"
+    },
+    {
+      "corpus": "gsl",
+      "seed": 4013,
+      "source_config": "configs/stage2_hc/gsl/topk48_seed4013.yaml",
+      "source_sha256": "a98eaaacb3190b337d926e70e5c9cecbffeb1dcf31bb8dc8fcd85ec87bc199a6",
+      "config": "configs/handcrafted_matched_20261012/gsl/seed4013.yaml",
+      "config_sha256": "f8c25582ce21ad0a3128845953aab582bd638bfb34e6d2c6582b3d6776486fcf",
+      "save": "/home/ccoulson/groups/grp_asl_classification/nobackup/archive/SLR/models/handcrafted_matched_20261012/gsl/seed4013",
+      "job_name": "mhc_gsl_4013",
+      "original_manual_config": "configs/tslformer/gsl_seed4013_2gpu.yaml"
+    },
+    {
+      "corpus": "gsl",
+      "seed": 4014,
+      "source_config": "configs/stage2_hc/gsl/topk48_seed4014.yaml",
+      "source_sha256": "233509695cb34f4bd417b5fb5fd718f8e38d27b0ce2fa7ef05ffc59b7528909b",
+      "config": "configs/handcrafted_matched_20261012/gsl/seed4014.yaml",
+      "config_sha256": "9205d894d6329545ab9d16a162a7914811999cb044f649af8bc1b4eb5f57d6c2",
+      "save": "/home/ccoulson/groups/grp_asl_classification/nobackup/archive/SLR/models/handcrafted_matched_20261012/gsl/seed4014",
+      "job_name": "mhc_gsl_4014",
+      "original_manual_config": "configs/tslformer/gsl_seed4014_2gpu.yaml"
+    },
+    {
+      "corpus": "gsl",
+      "seed": 4015,
+      "source_config": "configs/stage2_hc/gsl/topk48_seed4015.yaml",
+      "source_sha256": "e38739e41d03c5af04bbef840baf7f0512b36a682534b5ce5dc10468404c90d6",
+      "config": "configs/handcrafted_matched_20261012/gsl/seed4015.yaml",
+      "config_sha256": "73803201c5320ee4b43af7a34d3d8d9fff42f6244e0e8f9ff5a7251620ddcec5",
+      "save": "/home/ccoulson/groups/grp_asl_classification/nobackup/archive/SLR/models/handcrafted_matched_20261012/gsl/seed4015",
+      "job_name": "mhc_gsl_4015",
+      "original_manual_config": "configs/tslformer/gsl_seed4015_2gpu.yaml"
+    },
+    {
+      "corpus": "gsl",
+      "seed": 4016,
+      "source_config": "configs/stage2_hc/gsl/topk48_seed4016.yaml",
+      "source_sha256": "7682116b8ed97dea69ec975886b0bc8bf1d6aec5797c249673d09093dbe2a63f",
+      "config": "configs/handcrafted_matched_20261012/gsl/seed4016.yaml",
+      "config_sha256": "c764bfb9a1a830e4aa042e2353f4145f43b51019fd1c46d4dd207aff28566c97",
+      "save": "/home/ccoulson/groups/grp_asl_classification/nobackup/archive/SLR/models/handcrafted_matched_20261012/gsl/seed4016",
+      "job_name": "mhc_gsl_4016",
+      "original_manual_config": "configs/tslformer/gsl_seed4016_2gpu.yaml"
+    },
+    {
+      "corpus": "gsl",
+      "seed": 4017,
+      "source_config": "configs/stage2_hc/gsl/topk48_seed4017.yaml",
+      "source_sha256": "e7473284c761a950db704b2759cac97442e8a793e380c6434e0ea7242ded8777",
+      "config": "configs/handcrafted_matched_20261012/gsl/seed4017.yaml",
+      "config_sha256": "6a563bec857282e5908cfbdf0ef4b4450ad569f173159d0098b2b26f1670ac31",
+      "save": "/home/ccoulson/groups/grp_asl_classification/nobackup/archive/SLR/models/handcrafted_matched_20261012/gsl/seed4017",
+      "job_name": "mhc_gsl_4017",
+      "original_manual_config": "configs/tslformer/gsl_seed4017_2gpu.yaml"
+    },
+    {
+      "corpus": "gsl",
+      "seed": 4018,
+      "source_config": "configs/stage2_hc/gsl/topk48_seed4018.yaml",
+      "source_sha256": "e1e90bf1b923726cc297a8f14d17c834328a6cde4e237464847b2f5f8ae60cfa",
+      "config": "configs/handcrafted_matched_20261012/gsl/seed4018.yaml",
+      "config_sha256": "33481150dcbfad6ae6a705555acdeaa5be43db7acd1c402d52cb92fc616509e6",
+      "save": "/home/ccoulson/groups/grp_asl_classification/nobackup/archive/SLR/models/handcrafted_matched_20261012/gsl/seed4018",
+      "job_name": "mhc_gsl_4018",
+      "original_manual_config": "configs/tslformer/gsl_seed4018_2gpu.yaml"
+    },
+    {
+      "corpus": "gsl",
+      "seed": 4019,
+      "source_config": "configs/stage2_hc/gsl/topk48_seed4019.yaml",
+      "source_sha256": "55cf7f2612521a2f30898dc2ed5caae229dcc112c36b59bf1f6db87fafd8d516",
+      "config": "configs/handcrafted_matched_20261012/gsl/seed4019.yaml",
+      "config_sha256": "9f217829c23205aca59b8fcf99de15f18c3d1f3d14da9c93371ed8960009d0b9",
+      "save": "/home/ccoulson/groups/grp_asl_classification/nobackup/archive/SLR/models/handcrafted_matched_20261012/gsl/seed4019",
+      "job_name": "mhc_gsl_4019",
+      "original_manual_config": "configs/tslformer/gsl_seed4019_2gpu.yaml"
+    }
+  ]
+}

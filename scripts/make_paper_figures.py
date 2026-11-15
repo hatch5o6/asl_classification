@@ -20,6 +20,7 @@ import yaml
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 from analysis.visualize_skeleton_selection import make_canonical_positions, BODY_CONNECTIONS
+from utils.landmark_overlap_null import stratified_expectation
 
 # ── palette ───────────────────────────────────────────────────────────────────
 # Validated with the dataviz skill's checker (light mode): lightness band, chroma
@@ -99,8 +100,8 @@ def fig_pareto(outdir):
     """Reviewer fixes: every panel uses the SAME y-span (14 points) so slopes are
     directly comparable across corpora, and every series carries a +/-1 sd band.
     The uniform-random baseline is deliberately NOT drawn here -- at 8-73% it forces
-    a ~65-point range that flattens the curves this figure exists to show. It is in
-    Table 2 and Appendix B instead."""
+    a ~65-point range that flattens the curves this figure exists to show. It is
+    reported in the appendix instead."""
     SPAN = 14.0
     fig, axes = plt.subplots(1, 3, figsize=(6.3, 1.85))
     for ax, (lang, d) in zip(axes, LANGS.items()):
@@ -131,14 +132,8 @@ def fig_pareto(outdir):
         hi = max(vals) + 0.14 * SPAN
         lo = hi - SPAN
         ax.set_ylim(lo, hi)
-        # direct labels for the two reference lines, placed inside the axes
-        if full is not None:
-            ax.annotate("full skeleton", (0.97, full), xycoords=("axes fraction", "data"),
-                        fontsize=5.8, color=INK, ha="right", va="bottom", zorder=5)
-        if tsl:
-            ax.annotate("hand-crafted (50)", (0.03, float(np.mean(tsl))),
-                        xycoords=("axes fraction", "data"),
-                        fontsize=5.8, color=MUTED, ha="left", va="bottom", zorder=5)
+        # The two reference lines are identified in the legend; in-plot labels
+        # were redundant and crowded the panels.
         ax.set_xscale("log"); ax.set_xlim(680, 8.2)     # K=543 leftmost, pruning to the right
         ax.set_xticks(KS); ax.set_xticklabels([str(k) for k in KS])
         ax.minorticks_off()
@@ -156,14 +151,51 @@ def fig_pareto(outdir):
     save_(fig, outdir, "fig_pareto")
 
 
+# ── Figure 3: composition-matched random control ────────────────────────────
+def fig_composition_control(outdir):
+    """Compare learned subsets with composition-matched and uniform random draws."""
+    ks = [48, 24, 10]
+    fig, axes = plt.subplots(1, 3, figsize=(6.3, 1.70), sharey=True)
+    for ax, (lang, d) in zip(axes, LANGS.items()):
+        learned = series(d, "topk{K}_seed*.yaml", ks)
+        matched = series(d, "matchrand{K}_draw*.yaml", ks)
+        uniform = series(d, "random{K}_draw*.yaml", ks)
+        assert set(learned) == set(ks), f"{lang}: incomplete learned control series"
+        assert set(matched) == set(ks), f"{lang}: incomplete matched control series"
+        assert set(uniform) == set(ks), f"{lang}: incomplete uniform control series"
+
+        x = np.arange(len(ks))
+        for name, values, color, linestyle in (
+                ("Learned top-$K$", learned, BLUE, "-"),
+                ("Composition-matched random", matched, ORANGE, "-"),
+                ("Uniform random", uniform, MUTED, "--")):
+            mean = np.array([values[k][0] for k in ks])
+            sd = np.array([values[k][1] for k in ks])
+            ax.errorbar(x, mean, yerr=sd, color=color, linestyle=linestyle,
+                        lw=1.3, marker="o", ms=3.2, capsize=2.0,
+                        markeredgecolor="white", markeredgewidth=0.5,
+                        label=name, zorder=3)
+
+        ax.set_xticks(x)
+        ax.set_xticklabels([str(k) for k in ks])
+        ax.set_xlabel("Landmarks retained ($K$)")
+        ax.set_title(lang, color=INK, pad=4)
+        ax.set_ylim(0, 100)
+        ax.grid(axis="y", lw=0.5, alpha=0.7)
+        ax.set_axisbelow(True)
+        for sp in ("top", "right"):
+            ax.spines[sp].set_visible(False)
+    axes[0].set_ylabel("Top-1 test accuracy (%)")
+    h, l = axes[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="lower center", ncol=3, bbox_to_anchor=(0.5, 0.0),
+               handlelength=1.8, columnspacing=1.5)
+    fig.tight_layout(rect=(0, 0.15, 1, 1), pad=0.3, w_pad=0.7)
+    save_(fig, outdir, "fig_composition_control")
+
+
 # ── Figure 3: cross-language consensus skeleton ──────────────────────────────
 def fig_consensus(outdir, ks=(100, 48, 24, 10)):
-    """Reviewer fixes: a chance reference is printed inside every panel (both the
-    uniform and the anatomy-stratified expectation), and landmark indices are
-    annotated where the consensus set is small enough to read (K <= 24)."""
-    # stratified-null expectations reported in the paper
-    NULL = {270: 102.8, 100: 52.9, 48: 32.4, 24: 3.0, 10: 0.3}
-    UNIF = {270: 66.8, 100: 3.4, 48: 0.4, 24: 0.05, 10: 0.003}
+    """Observed and exact-count null means, with IDs on small consensus sets."""
     xy = make_canonical_positions()
     sel = {lang: {K: set(json.load(open(f"{IDXDIR[lang]}/top_{K}_indices.json"))) for K in ks}
            for lang in LANGS}
@@ -183,11 +215,26 @@ def fig_consensus(outdir, ks=(100, 48, 24, 10)):
                        edgecolors="white" if c else "none", zorder=2 + c)
         ax.set_title(f"$K={K}$", color=INK, pad=3)
         cons = list(np.where(count == 3)[0])
-        # Only the observed count is in-panel; both null expectations are in the
-        # caption, which keeps this legible at 10pt-caption scale.
-        ax.text(0.5, -0.015, f"all three: {len(cons)}\nchance: {NULL[K]:.1f}",
+        expected = stratified_expectation([sel[lang][K] for lang in LANGS])
+        expected_label = f"{expected:.2f}" if expected < 1 else f"{expected:.1f}"
+        ax.text(0.5, -0.015, f"shared {len(cons)}\nexpected shared {expected_label}",
                 transform=ax.transAxes, ha="center", va="top",
                 fontsize=7.0, color=INK)
+        if K <= 24:
+            # Stagger callouts outside each hand to avoid covering nearby points.
+            for hand_range, label_x in (((501, 522), 0.15), ((522, 543), 0.85)):
+                indices = sorted(
+                    (i for i in cons if hand_range[0] <= i < hand_range[1]),
+                    key=lambda i: float(xy[i, 1]),
+                )
+                positions = np.linspace(0.57, 0.80, len(indices))
+                for index, label_y in zip(indices, positions):
+                    ax.annotate(
+                        str(index), xy=xy[index], xytext=(label_x, label_y),
+                        ha="right" if label_x < 0.5 else "left", va="center",
+                        fontsize=5.8, color=INK,
+                        arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.35),
+                    )
         # Tighter box -> larger skeleton in the same footprint.
         ax.set_xlim(0.13, 0.87); ax.set_ylim(1.0, -0.02); ax.axis("off")
     handles = [Line2D([], [], marker="o", ls="", ms=4.5, markerfacecolor=SEQ[c],
@@ -323,6 +370,7 @@ def main():
     rcparams()
     print("regenerating paper figures from the current run set:")
     fig_pareto(a.outdir)
+    fig_composition_control(a.outdir)
     fig_consensus(a.outdir)
     fig_bodyparts(a.outdir)
     fig_gate_probs(a.outdir)

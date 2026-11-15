@@ -1,27 +1,57 @@
-# === Generated outputs ===
-lightning_logs/
-figures/
-analysis/
-docs/
+# === Generated outputs (anchor project folders so src/analysis stays visible) ===
+/lightning_logs/
+/figures/
+/analysis/
+/docs/
+/plots/
+/models/
+/checkpoints/
+/predictions/
 **/slurm_outputs/
 
-# === Large data files ===
-data/*.npy
-data/*.mp4
-data/train.csv
-data/val.csv
-data/test.csv
-data/test_brev.csv
-data/*/train.csv
-data/*/val.csv
-data/*/test.csv
-data/*/test_*.csv
-data/gsl_merged_continuous.csv
+# Keep empty scheduler-output directories, not the logs written into them.
+/logs/**
+!/logs/**/
+!/logs/**/.gitkeep
+
+# === Local datasets and derived records ===
+# Only download helpers, generic landmark-index lists, and skeleton topology
+# belong in Git. Generate split tables, class maps, signer maps, and diagnostics
+# locally from independently obtained datasets and experiment outputs.
+/data/**
+!/data/**/
+!/data/download_data/*.sh
+!/data/download_data/notes
+!/data/**/*indices.json
+!/data/region_subsets/**/*.json
+!/data/stage1_seeds/*.json
+!/data/**/informed_selection_hc/matched/*.json
+!/data/mediapipe_edges.json
+
+# Model/data binaries and per-example outputs must stay local at any depth.
+*.ckpt
+*.pt
+*.pth
+*.safetensors
+*.onnx
+*.npy
+*.npz
+*.mp4
+*.avi
+*.mov
+*.webm
+*.predictions.csv
+*.metrics.json
 
 # === Python artifacts ===
 __pycache__/
 *.pyc
 *.ipynb
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
 
 # === Generated images ===
 *.png
@@ -36,18 +66,41 @@ L0_FIXES_SUMMARY.md
 context_visualizations.md
 avg_train_lens.json
 avg_train_lens.metrics.json
+/EXPERIMENT_PROVENANCE.md
+/scripts/export_revisions_docx.py
+/configs/handcrafted_matched_20261012/submission.json
 
 # === Optuna databases ===
 *.db
+*.db-shm
+*.db-wal
 
 # === Generated test config lists (timestamped by submit_encoder_tests.sh) ===
 configs/encoder_comparison/batch*_test_configs*.txt
+/configs/encoder_comparison/all_untested_*.txt
+/configs/encoder_comparison/untested_*.txt
+/configs/encoder_comparison/last_*_tests.txt
+/configs/test*.txt
+/configs/stage2_hc/test*.txt
+/configs/tslformer/test*.txt
+/configs/visfilt/gsl_test*.txt
 
 # === Editor / OS ===
 .vscode/
 *.swp
 *.swo
 .DS_Store
+*.bak
+*.bak[0-9]*
+*~
+
+# === Local credentials ===
+.env
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.key
 
 # === Scratch job lists (partitioned submission queues, derived not reproducible) ===
 configs/seeds_n10_ac.txt

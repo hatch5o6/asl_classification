@@ -25,6 +25,17 @@ from models.lightning_asl import SignClassificationLightning
 
 video_mae_config = VideoMAEConfig()
 
+
+def _resolve_num_frames(config):
+    """Resolve the frame count once for every train, validation, and test loader."""
+    num_frames = config["num_frames"]
+    if num_frames == "video_mae":
+        num_frames = video_mae_config.num_frames
+    if type(num_frames) is not int or num_frames < 1:
+        raise ValueError("num_frames must be a positive integer or 'video_mae'")
+    return num_frames
+
+
 def _default_num_workers():
     """Workers to use when the config does not pin `num_workers`.
 
@@ -59,6 +70,8 @@ def _loader_kwargs(config, training: bool):
 
 
 def train(config, trial=None, limit_train_batches=1.0, additional_callbacks=[], resume=False):
+    # Validate before creating or replacing any training output directories.
+    num_frames = _resolve_num_frames(config)
     world_size = int(os.environ.get("WORLD_SIZE", 1))
     print("WORLD_SIZE:", world_size, "RANK:", os.environ.get("RANK"))
     print("RANK (rank_zero_only.rank): ", rank_zero_only.rank)
@@ -89,9 +102,11 @@ def train(config, trial=None, limit_train_batches=1.0, additional_callbacks=[], 
                 f"Cannot resume: {checkpoints_dir} does not exist"
             print(f"RESUMING from {checkpoints_dir}")
         else:
-            if os.path.exists(save_dir):
-                print(f"deleting {save_dir}")
-                shutil.rmtree(save_dir)
+            if os.path.lexists(save_dir):
+                raise FileExistsError(
+                    f"Refusing to replace an existing training run: {save_dir}. "
+                    "Choose a new output directory or explicitly use RESUME."
+                )
             print(f"creating {save_dir}")
             os.mkdir(save_dir)
             os.mkdir(checkpoints_dir)
@@ -101,11 +116,7 @@ def train(config, trial=None, limit_train_batches=1.0, additional_callbacks=[], 
     processor = VideoMAEImageProcessor.from_pretrained("MCG-NJU/videomae-base-finetuned-kinetics")
     modalities = tuple(config["modalities"])
 
-    num_frames = config["num_frames"]
-    if num_frames == "video_mae":
-        num_frames = video_mae_config.num_frames
-    else:
-        assert isinstance(num_frames, int)
+    rank_zero_info(f"Effective loader num_frames={num_frames}")
 
     # Build augmentation config for training dataset (empty dict = no augmentation)
     augment_config = {}
@@ -124,7 +135,7 @@ def train(config, trial=None, limit_train_batches=1.0, additional_callbacks=[], 
     train_dataset = RGBDSkel_Dataset(
         annotations=config["train_csv"],
         processor=processor,
-        num_frames=video_mae_config.num_frames,
+        num_frames=num_frames,
         modalities=modalities,
         use_tslformer_joints=config.get("use_tslformer_joints", False),
         use_z_coord=config.get("use_z_coord", False),
@@ -168,7 +179,7 @@ def train(config, trial=None, limit_train_batches=1.0, additional_callbacks=[], 
     val_dataset = RGBDSkel_Dataset(
         annotations=config["val_csv"],
         processor=processor,
-        num_frames=video_mae_config.num_frames,
+        num_frames=num_frames,
         modalities=modalities,
         use_tslformer_joints=config.get("use_tslformer_joints", False),
         use_z_coord=config.get("use_z_coord", False),
@@ -292,6 +303,8 @@ def _collect_labels(trainer, model, dataloader):
 
 
 def test(config):
+    # A bad frame count must not remove an existing predictions directory.
+    num_frames = _resolve_num_frames(config)
     world_size = int(os.environ.get("WORLD_SIZE", 1))
     print("WORLD_SIZE:", world_size)
 
@@ -319,17 +332,13 @@ def test(config):
     processor = VideoMAEImageProcessor.from_pretrained("MCG-NJU/videomae-base-finetuned-kinetics")
     modalities = tuple(config["modalities"])
 
-    num_frames = config["num_frames"]
-    if num_frames == "video_mae":
-        num_frames = video_mae_config.num_frames
-    else:
-        assert isinstance(num_frames, int)
+    rank_zero_info(f"Effective loader num_frames={num_frames}")
 
     # load test dataloader (no augmentation for standard test)
     test_dataset = RGBDSkel_Dataset(
         annotations=config["test_csv"],
         processor=processor,
-        num_frames=video_mae_config.num_frames,
+        num_frames=num_frames,
         modalities=modalities,
         use_tslformer_joints=config.get("use_tslformer_joints", False),
         use_z_coord=config.get("use_z_coord", False),
@@ -397,7 +406,7 @@ def test(config):
             tta_dataset = RGBDSkel_Dataset(
                 annotations=config["test_csv"],
                 processor=processor,
-                num_frames=video_mae_config.num_frames,
+                num_frames=num_frames,
                 modalities=modalities,
                 use_tslformer_joints=config.get("use_tslformer_joints", False),
                 use_z_coord=config.get("use_z_coord", False),

@@ -28,6 +28,18 @@ class SignClassificationLightning(L.LightningModule):
     ):
         super().__init__()
         self.config = config
+        self.joint_pruning_location = config.get("joint_pruning_location", "input")
+        if self.joint_pruning_location not in ("input", "post_input_normalization"):
+            raise ValueError("joint_pruning_location must be 'input' or 'post_input_normalization'")
+        if self.joint_pruning_location == "post_input_normalization":
+            if (config.get("skeleton_encoder", "bert") != "stgcn"
+                    or config.get("joint_pruning") is not True
+                    or "skeleton" not in config.get("modalities", ())):
+                raise ValueError("Post-normalization joint pruning requires an active ST-GCN selector")
+            if config.get("stgcn_input_bn_layout", "joint_coordinate") != "joint_coordinate":
+                raise ValueError("Post-normalization gates require joint-coordinate input BatchNorm")
+            if config.get("use_gating", False):
+                raise ValueError("Do not combine post-normalization joint pruning with content-based gating")
 
         assert isinstance(self.config["modalities"], list)
         self.config["modalities"].sort(key=sort_modalities)
@@ -116,6 +128,7 @@ class SignClassificationLightning(L.LightningModule):
                     gate_type=self.config.get("gate_type", "sigmoid"),
                     hc_beta=self.config.get("hc_beta", 2.0 / 3.0)
                 )
+                print(f"Joint pruning location: {self.joint_pruning_location}")
 
             # Gating mechanism (experiment-level, outside encoder)
             if self.config.get("use_gating", False):
@@ -186,7 +199,9 @@ class SignClassificationLightning(L.LightningModule):
             assert P == expected_coords, f"Expected {expected_coords} coordinates, got {P}"
 
             # Apply L0 pruning mask (structural, global across all samples)
-            if self.config["joint_pruning"] == True:
+            deferred_pruning = (self.config["joint_pruning"] == True
+                                and self.joint_pruning_location == "post_input_normalization")
+            if self.config["joint_pruning"] == True and not deferred_pruning:
                 skeleton_keypoints = self.joint_pruning(skeleton_keypoints)
 
             # Apply gating (sample-specific, content-based importance)
@@ -200,7 +215,12 @@ class SignClassificationLightning(L.LightningModule):
                 self._last_gates = gates.detach()
 
             # Skeleton encoder (handles projection, encoding, pooling, and head)
-            skel_feat = self.skel_encoder_module(skeleton_keypoints)
+            if deferred_pruning:
+                skel_feat = self.skel_encoder_module.forward_with_joint_pruning(
+                    skeleton_keypoints, self.joint_pruning,
+                    location=self.joint_pruning_location)
+            else:
+                skel_feat = self.skel_encoder_module(skeleton_keypoints)
             features.append(skel_feat)
             weights.append(self.modality_weights[self.skel_mod_idx])
 
@@ -603,8 +623,29 @@ class SignClassificationLightning(L.LightningModule):
                 }
             }
 
+    def _landmark_selection_protocol(self):
+        active = hasattr(self, "joint_pruning")
+        return {
+            "version": 1,
+            "encoder": self.config.get("skeleton_encoder", "bert"),
+            "joint_pruning": active,
+            "gate_type": self.joint_pruning.gate_type if active else None,
+            "hc_beta": self.joint_pruning.hc_beta if active else None,
+            "joint_pruning_location": self.joint_pruning_location if active else None,
+            "stgcn_input_bn_layout": getattr(self.skel_encoder_module, "input_bn_layout", None)
+            if hasattr(self, "skel_encoder_module") else None,
+        }
+
+    def on_save_checkpoint(self, checkpoint):
+        checkpoint["landmark_selection_protocol"] = self._landmark_selection_protocol()
+
     def on_load_checkpoint(self, checkpoint):
         """Remap old state dict key names to new modular skeleton encoder names."""
+        saved_protocol = checkpoint.get("landmark_selection_protocol")
+        if saved_protocol is not None and saved_protocol != self._landmark_selection_protocol():
+            raise ValueError(
+                "Checkpoint landmark-selection protocol does not match the model configuration: "
+                f"saved={saved_protocol}, requested={self._landmark_selection_protocol()}")
         sd = checkpoint["state_dict"]
         # Only remap if checkpoint uses old key format (pre-refactor)
         if not any(k.startswith("skel_encoder_module.") for k in sd):

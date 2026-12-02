@@ -62,6 +62,12 @@ class SkeletonEncoder(nn.Module, ABC):
         """
         return [{"params": self.parameters(), "lr": lr, "weight_decay": weight_decay}]
 
+    def forward_with_joint_pruning(self, skeleton_keypoints, pruning_layer, *, location="input"):
+        """Apply the existing input gate unless a subclass supports another site."""
+        if location != "input":
+            raise ValueError(f"{type(self).__name__} does not support joint_pruning_location={location!r}")
+        return self(pruning_layer(skeleton_keypoints))
+
 
 # ─────────────────────────────────────────────────────────────────────────────
 # BERT Encoder
@@ -75,7 +81,8 @@ class BertSkeletonEncoder(SkeletonEncoder):
     runs BERT over the time sequence, mean-pools, and projects to fusion_dim.
 
     Config keys: bert_hidden_dim, bert_hidden_layers, bert_att_heads,
-                 bert_intermediate_size, bert_dropout, num_frames
+                 bert_intermediate_size, bert_dropout, num_frames,
+                 bert_attention_dropout (default 0.1, the historical effective value)
     """
 
     def __init__(self, num_joints, num_coords, fusion_dim, config):
@@ -99,7 +106,10 @@ class BertSkeletonEncoder(SkeletonEncoder):
             max_position_embeddings=num_frames,
             vocab_size=1,
             type_vocab_size=1,
-            attention_dropout=0.2,
+            # BERT reads attention_probs_dropout_prob, not attention_dropout.
+            # Keep the old effective 0.1 default rather than silently changing
+            # the training recipe to the previously unused value of 0.2.
+            attention_probs_dropout_prob=config.get("bert_attention_dropout", 0.1),
             hidden_dropout_prob=config["bert_dropout"],
         )
 
@@ -235,7 +245,13 @@ class STGCNSkeletonEncoder(SkeletonEncoder):
     Config keys: stgcn_channels (default [64, 128, 256]),
                  stgcn_kernel_size (default 9),
                  stgcn_edges_file (path to JSON edge list),
-                 stgcn_dropout (default 0.0)
+                 stgcn_dropout (default 0.0),
+                 stgcn_input_bn_layout (default "joint_coordinate").
+
+    The historical November 2026 implementation used "legacy_reshape", which
+    mixes time and joint positions within BatchNorm channels. Use that explicit
+    mode only when reproducing its checkpoints. Corrected-layout models must be
+    trained from scratch; switching the layout at evaluation is not a repair.
     """
 
     def __init__(self, num_joints, num_coords, fusion_dim, config):
@@ -244,6 +260,10 @@ class STGCNSkeletonEncoder(SkeletonEncoder):
         channels = config.get("stgcn_channels", [64, 128, 256])
         kernel_size = config.get("stgcn_kernel_size", 9)
         dropout = config.get("stgcn_dropout", 0.0)
+        self.input_bn_layout = config.get("stgcn_input_bn_layout", "joint_coordinate")
+        if self.input_bn_layout not in ("joint_coordinate", "legacy_reshape"):
+            raise ValueError(
+                "stgcn_input_bn_layout must be 'joint_coordinate' or 'legacy_reshape'")
 
         A = self._build_adjacency(num_joints, config)
 
@@ -265,19 +285,45 @@ class STGCNSkeletonEncoder(SkeletonEncoder):
 
         print(f"Skeleton (ST-GCN) config:")
         print(f"  channels={channels}, kernel_size={kernel_size}, "
-              f"joints={num_joints}, edges={A.sum().item():.0f}")
+              f"joints={num_joints}, edges={A.sum().item():.0f}, "
+              f"input_bn_layout={self.input_bn_layout}")
 
-    def forward(self, skeleton_keypoints):
+    def forward(self, skeleton_keypoints, *, normalized_joint_pruner=None):
+        x = self._normalize_input(skeleton_keypoints)
+        if normalized_joint_pruner is not None:
+            if self.input_bn_layout != "joint_coordinate":
+                raise ValueError("Post-normalization gates require joint-coordinate input BatchNorm")
+            # Preserve the gate's (B, T, J, P) input contract at this new site.
+            x = normalized_joint_pruner(x.permute(0, 2, 3, 1)).permute(0, 3, 1, 2)
+        return self._encode_normalized(x)
+
+    def _normalize_input(self, skeleton_keypoints):
+        """Normalize coordinates and return (batch, coordinates, time, joints)."""
         B, T, J, P = skeleton_keypoints.shape
-        # ST-GCN expects (B, C, T, J) where C=num_coords
-        x = skeleton_keypoints.permute(0, 3, 1, 2)  # (B, P, T, J)
+        if self.input_bn_layout == "legacy_reshape":
+            # Preserve the old grouping exactly for historical checkpoint replay.
+            x = skeleton_keypoints.permute(0, 3, 1, 2)  # (B, P, T, J)
+            x = self.bn_in(x.reshape(B, P * J, T)).reshape(B, P, T, J)
+        else:
+            # Each BatchNorm channel is one fixed (coordinate, joint) pair.
+            # Time must be the last axis before flattening those channel axes.
+            x = skeleton_keypoints.permute(0, 3, 2, 1)  # (B, P, J, T)
+            x = self.bn_in(x.reshape(B, P * J, T))
+            x = x.reshape(B, P, J, T).permute(0, 1, 3, 2)  # (B, P, T, J)
+        return x
 
-        # Input batch norm (normalize across the spatial-coord dimension)
-        # Reshape to (B, P*J, T) for BatchNorm1d, then back
-        x_bn = x.reshape(B, P * J, T)
-        x_bn = self.bn_in(x_bn)
-        x = x_bn.reshape(B, P, T, J)
+    def forward_with_joint_pruning(self, skeleton_keypoints, pruning_layer, *, location="input"):
+        if location == "input":
+            return super().forward_with_joint_pruning(
+                skeleton_keypoints, pruning_layer, location=location)
+        if location != "post_input_normalization":
+            raise ValueError(f"Unsupported joint_pruning_location={location!r}")
+        if self.input_bn_layout != "joint_coordinate":
+            raise ValueError("Post-normalization gates require joint-coordinate input BatchNorm")
+        # Go through Module.__call__ so normal module hooks remain active.
+        return self(skeleton_keypoints, normalized_joint_pruner=pruning_layer)
 
+    def _encode_normalized(self, x):
         for layer in self.st_layers:
             x = layer(x)
 

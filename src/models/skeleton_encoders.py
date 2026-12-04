@@ -8,6 +8,7 @@ Available encoders:
     - bert:   HuggingFace BERT transformer over flattened frame embeddings
     - gru:    Bidirectional GRU over flattened frame embeddings
     - stgcn:  Spatial-Temporal Graph Convolutional Network
+    - stgcnpp: Optional pinned MMAction2 ST-GCN++ with an explicit graph artifact
     - spoter: Spatial + temporal transformer (per-joint embeddings)
 
 Usage:
@@ -516,17 +517,22 @@ def build_skeleton_encoder(config: dict) -> SkeletonEncoder:
     Config key: skeleton_encoder (default: "bert" for backward compatibility)
     """
     encoder_name = config.get("skeleton_encoder", "bert")
-    if encoder_name not in SKELETON_ENCODERS:
+    if encoder_name == "stgcnpp":
+        # Lazy import keeps the ST-GCN++ adapter and its mmcv/mmengine imports out of old recipes.
+        from .stgcnpp_encoder import STGCNPPSkeletonEncoder
+        encoder_cls = STGCNPPSkeletonEncoder
+    elif encoder_name not in SKELETON_ENCODERS:
         raise ValueError(
             f"Unknown skeleton encoder '{encoder_name}'. "
-            f"Available: {list(SKELETON_ENCODERS.keys())}"
+            f"Available: {[*SKELETON_ENCODERS, 'stgcnpp']}"
         )
+    else:
+        encoder_cls = SKELETON_ENCODERS[encoder_name]
 
     num_coords = config.get("num_coords", 2)
     num_joints = config["num_pose_points"]
     fusion_dim = config["fusion_dim"]
 
-    encoder_cls = SKELETON_ENCODERS[encoder_name]
     encoder = encoder_cls(
         num_joints=num_joints,
         num_coords=num_coords,

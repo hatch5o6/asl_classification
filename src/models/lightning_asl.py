@@ -10,6 +10,8 @@ from pytorch_lightning.utilities import rank_zero_info
 from transformers import VideoMAEModel, VideoMAEImageProcessor, VideoMAEConfig
 from models.joint_pruning import JointPruningModule, l0_penalty
 from models.skeleton_encoders import build_skeleton_encoder
+from models.optimization import (configure_explicit_optimization, has_explicit_optimization,
+                                 optimization_protocol)
 
 def sort_modalities(x):
     assert x in ["rgb", "depth", "skeleton"]
@@ -32,14 +34,19 @@ class SignClassificationLightning(L.LightningModule):
         if self.joint_pruning_location not in ("input", "post_input_normalization"):
             raise ValueError("joint_pruning_location must be 'input' or 'post_input_normalization'")
         if self.joint_pruning_location == "post_input_normalization":
-            if (config.get("skeleton_encoder", "bert") != "stgcn"
+            if (config.get("skeleton_encoder", "bert") not in ("stgcn", "stgcnpp")
                     or config.get("joint_pruning") is not True
                     or "skeleton" not in config.get("modalities", ())):
                 raise ValueError("Post-normalization joint pruning requires an active ST-GCN selector")
-            if config.get("stgcn_input_bn_layout", "joint_coordinate") != "joint_coordinate":
+            if (config.get("skeleton_encoder") == "stgcn"
+                    and config.get("stgcn_input_bn_layout", "joint_coordinate") != "joint_coordinate"):
                 raise ValueError("Post-normalization gates require joint-coordinate input BatchNorm")
             if config.get("use_gating", False):
                 raise ValueError("Do not combine post-normalization joint pruning with content-based gating")
+        if config.get("skeleton_encoder") == "stgcnpp" and config.get("joint_pruning"):
+            if (self.joint_pruning_location != "post_input_normalization"
+                    or config.get("gate_type") != "hard_concrete"):
+                raise ValueError("ST-GCN++ selection requires post-normalization hard-concrete gates")
 
         assert isinstance(self.config["modalities"], list)
         self.config["modalities"].sort(key=sort_modalities)
@@ -384,7 +391,7 @@ class SignClassificationLightning(L.LightningModule):
             on_epoch=True,
             prog_bar=True,
             logger=True,
-            batch_size=self.config["batch_size"]
+            batch_size=labels.size(0)
         )
         return loss
 
@@ -419,7 +426,7 @@ class SignClassificationLightning(L.LightningModule):
             on_epoch=True,
             prog_bar=True,
             logger=True,
-            batch_size=self.config["batch_size"]
+            batch_size=labels.size(0)
         )
         self.log(
             "val_acc",
@@ -428,7 +435,7 @@ class SignClassificationLightning(L.LightningModule):
             on_epoch=True,
             prog_bar=True,
             logger=True,
-            batch_size=self.config["batch_size"]
+            batch_size=labels.size(0)
         )
         self.log(
             "val_top5_acc",
@@ -436,7 +443,7 @@ class SignClassificationLightning(L.LightningModule):
             on_step=False,
             on_epoch=True,
             logger=True,
-            batch_size=self.config["batch_size"]
+            batch_size=labels.size(0)
         )
 
         # Store predictions and labels for per-class analysis at epoch end
@@ -590,6 +597,10 @@ class SignClassificationLightning(L.LightningModule):
             "weight_decay": self.config["weight_decay"]
         }]
 
+        # Preserve the historical optimizer/scheduler code path unless the
+        # configuration explicitly requests the new recipe interface.
+        if has_explicit_optimization(self.config):
+            return configure_explicit_optimization(optimizer_configs, self.config)
         if self.config.get("use_adam_optimizer", False):
             optimizer = optim.Adam(optimizer_configs)
         else:
@@ -625,7 +636,7 @@ class SignClassificationLightning(L.LightningModule):
 
     def _landmark_selection_protocol(self):
         active = hasattr(self, "joint_pruning")
-        return {
+        protocol = {
             "version": 1,
             "encoder": self.config.get("skeleton_encoder", "bert"),
             "joint_pruning": active,
@@ -635,6 +646,13 @@ class SignClassificationLightning(L.LightningModule):
             "stgcn_input_bn_layout": getattr(self.skel_encoder_module, "input_bn_layout", None)
             if hasattr(self, "skel_encoder_module") else None,
         }
+        graph_protocol = getattr(getattr(self, "skel_encoder_module", None), "graph_protocol", None)
+        if graph_protocol is not None:
+            protocol["graph_encoder"] = graph_protocol
+        optimizer_protocol = optimization_protocol(self.config)
+        if optimizer_protocol is not None:
+            protocol["optimization"] = optimizer_protocol
+        return protocol
 
     def on_save_checkpoint(self, checkpoint):
         checkpoint["landmark_selection_protocol"] = self._landmark_selection_protocol()
@@ -642,6 +660,10 @@ class SignClassificationLightning(L.LightningModule):
     def on_load_checkpoint(self, checkpoint):
         """Remap old state dict key names to new modular skeleton encoder names."""
         saved_protocol = checkpoint.get("landmark_selection_protocol")
+        if saved_protocol is None and has_explicit_optimization(self.config):
+            raise ValueError("Explicit optimization settings require checkpoint protocol metadata")
+        if saved_protocol is None and self.config.get("skeleton_encoder") == "stgcnpp":
+            raise ValueError("ST-GCN++ checkpoints require explicit graph and selection protocol metadata")
         if saved_protocol is not None and saved_protocol != self._landmark_selection_protocol():
             raise ValueError(
                 "Checkpoint landmark-selection protocol does not match the model configuration: "
